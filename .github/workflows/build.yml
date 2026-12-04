@@ -47,6 +47,7 @@ jobs:
       - name: Linux deps
         if: runner.os == 'Linux'
         run: |
+          sudo apt-get remove -y 'libunwind-*-dev' 'libc++*' 'libc++abi*' || true
           sudo apt-get update
           sudo apt-get install -y clang cmake curl git libasound2-dev libclang-dev libgstreamer-plugins-base1.0-dev \
             libgstreamer1.0-dev libgtk-3-dev libpam0g-dev libpulse-dev libva-dev libxcb-randr0-dev libxcb-shape0-dev \
