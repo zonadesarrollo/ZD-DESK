@@ -108,10 +108,24 @@ jobs:
             python3 build.py --flutter
           fi
 
+      # ponytail: usa GTK/libs del sistema; no es AppImage autocontenida. Bundlear con appimage-builder si hace falta portabilidad total.
+      - name: AppImage
+        if: runner.os == 'Linux'
+        run: |
+          dpkg-deb -x rustdesk-*.deb AppDir
+          cp AppDir/usr/share/icons/hicolor/256x256/apps/rustdesk.png AppDir/zd-desk.png
+          printf '[Desktop Entry]\nName=ZD Desk\nExec=rustdesk\nIcon=zd-desk\nType=Application\nCategories=Network;RemoteAccess;\n' > AppDir/zd-desk.desktop
+          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/share/rustdesk/rustdesk" "$@"\n' > AppDir/AppRun
+          chmod +x AppDir/AppRun
+          wget -q https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage
+          chmod +x appimagetool-x86_64.AppImage
+          mkdir -p out
+          ARCH=x86_64 ./appimagetool-x86_64.AppImage --appimage-extract-and-run AppDir out/zd-desk-x86_64.AppImage
+
       - name: Collect artifact
         shell: bash
         run: |
-          mkdir out
+          mkdir -p out
           case "$RUNNER_OS" in
             Linux)   cp rustdesk-*.deb out/ ;;
             macOS)   hdiutil create -volname "ZD Desk" -srcfolder flutter/build/macos/Build/Products/Release/RustDesk.app -ov -format UDZO out/zd-desk-macos-arm64.dmg ;;
