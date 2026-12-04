@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZD Desk — Recursos de marca</title>
+<style>
+  :root { --accent: #5e82ff; --button: #000d75; --light: #fff; --dark: #18191e; --card: #efeff2; }
+  * { box-sizing: border-box; }
+  body { margin: 32px; font: 16px system-ui, sans-serif; background: var(--card); }
+  h1 { margin-bottom: 8px; }
+  .themes { display: flex; flex-wrap: wrap; gap: 24px; margin-block: 24px; }
+  article { flex: 1; min-width: 300px; border-radius: 18px; padding: 24px; background: var(--light); }
+  article.dark { background: var(--dark); color: var(--light); }
+  .logo { display: block; height: 60px; width: auto; margin-bottom: 24px; }
+  .id { color: var(--accent); font-size: 32px; font-weight: bold; margin-block: 16px; }
+  button { border: 0; border-radius: 8px; padding: 12px 24px; font: inherit; background: var(--button); color: var(--light); }
+  .tray { display: flex; gap: 24px; align-items: center; margin-block: 16px; }
+  .tray span { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; background: var(--card); }
+  .tray span.dark { background: var(--dark); }
+</style>
+<h1>Recursos de marca ZD Desk</h1>
+<p>Vista estática de los recursos y colores. No es una captura de la aplicación Flutter.</p>
+<div class="themes">
+  <article>
+    <img class="logo" src="../flutter/assets/logo_light.png" alt="Logo para fondo claro">
+    <h2>Tema claro</h2>
+    <p>Ejemplo de color del identificador</p>
+    <div class="id">123 456 789</div>
+    <button type="button">Conectar</button>
+  </article>
+  <article class="dark">
+    <img class="logo" src="../flutter/assets/logo_dark.png" alt="Logo para fondo oscuro">
+    <h2>Tema oscuro</h2>
+    <p>Ejemplo de color del identificador</p>
+    <div class="id">123 456 789</div>
+    <button type="button">Conectar</button>
+  </article>
+</div>
+<h2>Iconos de bandeja</h2>
+<p>En macOS el sistema utiliza la silueta como plantilla y adapta el color.</p>
+<div class="tray">
+  <span><img src="../flutter/assets/icon.png" width="32" height="32" alt="Bandeja Windows y Linux"></span>
+  <span><img src="../res/mac-tray-dark-x2.png" width="30" height="30" alt="Plantilla negra macOS"></span>
+  <span class="dark"><img src="../res/mac-tray-light-x2.png" width="24" height="24" alt="Plantilla blanca macOS"></span>
+</div>
+<p>Azul de acento: <strong>#5E82FF</strong> · Azul de botones: <strong>#000D75</strong>.</p>
+</html>
