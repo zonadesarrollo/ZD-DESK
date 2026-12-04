@@ -34,6 +34,21 @@ jobs:
         run: |
           [ -f libs/hbb_common/Cargo.toml ] || git clone --depth 1 https://github.com/rustdesk/hbb_common libs/hbb_common
 
+      - name: Patch server and key into hbb_common
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re
+          host, key = os.environ["RENDEZVOUS_SERVER"], os.environ["RS_PUB_KEY"]
+          assert host and key, "ID_SERVER / SERVER_PUBLIC_KEY secrets missing"
+          p = "libs/hbb_common/src/config.rs"
+          s = open(p).read()
+          s, n1 = re.subn(r'(pub const RENDEZVOUS_SERVERS: &\[&str\] = )&\[[^\]]*\];', lambda m: m.group(1) + '&["' + host + '"];', s)
+          s, n2 = re.subn(r'(pub const RS_PUB_KEY: &str = )"[^"]*";', lambda m: m.group(1) + '"' + key + '";', s)
+          assert n1 == 1 and n2 == 1, (n1, n2)
+          open(p, "w").write(s)
+          PY
+
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.rust }}
