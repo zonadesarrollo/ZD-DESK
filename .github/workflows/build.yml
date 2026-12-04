@@ -7,7 +7,6 @@ on:
 
 env:
   FLUTTER_VERSION: "3.24.5"
-  RUST_VERSION: "1.75"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   # Leídos en compilación por hbb_common (option_env!)
   RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
@@ -23,9 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-x64, os: ubuntu-22.04, triplet: x64-linux }
-          - { name: windows-x64, os: windows-2022, triplet: x64-windows-static }
-          - { name: macos-arm64, os: macos-15, triplet: arm64-osx }
+          - { name: linux-x64, os: ubuntu-22.04, triplet: x64-linux, rust: "1.75" }
+          - { name: windows-x64, os: windows-2022, triplet: x64-windows-static, rust: "1.75" }
+          - { name: macos-arm64, os: macos-15, triplet: arm64-osx, rust: "1.81" }
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +36,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: ${{ env.RUST_VERSION }}
+          toolchain: ${{ matrix.rust }}
           components: rustfmt
 
       - uses: subosito/flutter-action@v2
@@ -69,9 +68,9 @@ jobs:
           git clone https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg"
           git -C "$RUNNER_TEMP/vcpkg" checkout "$VCPKG_COMMIT_ID"
           if [ "$RUNNER_OS" = "Windows" ]; then "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.bat" -disableMetrics; else "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics; fi
-          "$RUNNER_TEMP/vcpkg/vcpkg" install --triplet ${{ matrix.triplet }} --x-install-root="$RUNNER_TEMP/vcpkg_installed"
+          "$RUNNER_TEMP/vcpkg/vcpkg" install --triplet ${{ matrix.triplet }} --x-install-root="$RUNNER_TEMP/vcpkg/installed"
           echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
-          echo "VCPKG_INSTALLED_ROOT=$RUNNER_TEMP/vcpkg_installed" >> "$GITHUB_ENV"
+          echo "VCPKG_INSTALLED_ROOT=$RUNNER_TEMP/vcpkg/installed" >> "$GITHUB_ENV"
 
       # El bridge generado está en .gitignore: se genera en CI (AGENTS.md)
       - name: Flutter-Rust bridge codegen
