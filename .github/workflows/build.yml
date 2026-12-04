@@ -38,6 +38,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ env.RUST_VERSION }}
+          components: rustfmt
 
       - uses: subosito/flutter-action@v2
         with:
