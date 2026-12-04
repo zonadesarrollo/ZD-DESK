@@ -101,7 +101,7 @@ jobs:
         shell: bash
         run: |
           if [ "$RUNNER_OS" = "Windows" ]; then
-            python3 build.py --flutter --skip-portable-pack
+            python3 build.py --flutter
           elif [ "$RUNNER_OS" = "Linux" ]; then
             python3 build.py --flutter --no-drm
           else
@@ -129,7 +129,7 @@ jobs:
           case "$RUNNER_OS" in
             Linux)   cp rustdesk-*.deb out/ ;;
             macOS)   hdiutil create -volname "ZD Desk" -srcfolder flutter/build/macos/Build/Products/Release/RustDesk.app -ov -format UDZO out/zd-desk-macos-arm64.dmg ;;
-            Windows) 7z a out/zd-desk-windows-x64.zip ./flutter/build/windows/x64/runner/Release/* ;;
+            Windows) cp rustdesk-*-install.exe out/zd-desk-windows-x64-install.exe ;;
           esac
 
       - uses: actions/upload-artifact@v4
