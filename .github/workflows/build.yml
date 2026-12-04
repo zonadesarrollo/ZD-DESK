@@ -8,7 +8,7 @@ on:
 env:
   FLUTTER_VERSION: "3.24.5"
   RUST_VERSION: "1.75"
-  VCPKG_COMMIT_ID: "120deac3062162151622ca4860575a33844ba10b"
+  VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   # Leídos en compilación por hbb_common (option_env!)
   RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
   RELAY_SERVER: ${{ secrets.RELAY_SERVER }}
