@@ -26,7 +26,7 @@ root = Path(__file__).resolve().parent
 
 def patch(path, *pairs, regex=False):
     p = root / path
-    s = p.read_text()
+    s = p.read_text(encoding="utf-8")
     for old, new in pairs:
         if regex:
             s, n = re.subn(old, new, s, flags=re.S)
@@ -35,15 +35,15 @@ def patch(path, *pairs, regex=False):
             s = s.replace(old, new)
         if n == 0:
             raise SystemExit(f"{path}: pattern not found: {old!r}")
-    p.write_text(s)
+    p.write_text(s, encoding="utf-8")
     print(f"patched {path}")
 
 
 def derive(src, dest, *pairs):
-    s = (root / src).read_text()
+    s = (root / src).read_text(encoding="utf-8")
     for old, new in pairs:
         s = s.replace(old, new)
-    (root / dest).write_text(s)
+    (root / dest).write_text(s, encoding="utf-8")
     print(f"generated {dest}")
 
 
