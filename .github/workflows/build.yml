@@ -67,7 +67,7 @@ jobs:
           sudo apt-get install -y clang cmake curl git libasound2-dev libclang-dev libgstreamer-plugins-base1.0-dev \
             libgstreamer1.0-dev libgtk-3-dev libpam0g-dev libpulse-dev libva-dev libxcb-randr0-dev libxcb-shape0-dev \
             libxcb-xfixes0-dev libxdo-dev libxfixes-dev nasm ninja-build pkg-config tree wget yasm unzip \
-            libayatana-appindicator3-dev libssl-dev libunwind-dev
+            libayatana-appindicator3-dev libssl-dev libunwind-dev desktop-file-utils
 
       - name: macOS deps
         if: runner.os == 'macOS'
@@ -108,6 +108,15 @@ jobs:
             python3 build.py --flutter
           fi
 
+      # build.py copia `service` dentro del .app después de que Xcode lo firme: el sello queda roto
+      # y macOS lo da por "dañado". Se vuelve a firmar ad hoc todo el bundle.
+      - name: macOS ad-hoc re-sign
+        if: runner.os == 'macOS'
+        run: |
+          APP=flutter/build/macos/Build/Products/Release/RustDesk.app
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
       # ponytail: usa GTK/libs del sistema; no es AppImage autocontenida. Bundlear con appimage-builder si hace falta portabilidad total.
       - name: AppImage
         if: runner.os == 'Linux'
@@ -128,7 +137,9 @@ jobs:
           mkdir -p out
           case "$RUNNER_OS" in
             Linux)   cp rustdesk-*.deb out/ ;;
-            macOS)   hdiutil create -volname "ZD Desk" -srcfolder flutter/build/macos/Build/Products/Release/RustDesk.app -ov -format UDZO out/zd-desk-macos-arm64.dmg ;;
+            macOS)
+              mkdir dmg && cp -R flutter/build/macos/Build/Products/Release/RustDesk.app dmg/ && ln -s /Applications dmg/Applications
+              hdiutil create -volname "ZD Desk" -srcfolder dmg -ov -format UDZO out/zd-desk-macos-arm64.dmg ;;
             Windows) cp rustdesk-*-install.exe out/zd-desk-windows-x64-install.exe ;;
           esac
 

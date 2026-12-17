@@ -5,27 +5,32 @@ are committed with the application, not stored as GitHub Actions secrets.
 
 ## Regeneration
 
-With Python 3 and ImageMagick (`magick`) installed, run from the repository root:
+With Python 3, ImageMagick (`magick`) with librsvg and the Open Sans SemiBold font
+installed, run from the repository root:
 
 ```sh
-python3 prepare_windows_icons.py
-python3 prepare_macos_linux_icons.py
-python3 prepare_ui_branding.py
+python3 prepare_branding.py
 ```
 
-The last command generates the in-app logos, the square icon and its SVG
-fallback, the Windows/Linux tray fallback, and macOS monochrome tray templates.
-It does not change application code or the server configuration.
+It generates every icon and logo from `IconoZona.svg` with one design:
+
+| Use | Look | Files |
+|---|---|---|
+| App icon (Windows, Linux, in-app) | Mark on a white rounded plate | `res/icon.ico`, `flutter/windows/runner/resources/app_icon.ico`, `res/{32x32,64x64,128x128,128x128@2x,icon}.png`, `res/scalable.svg`, `flutter/assets/icon.{png,svg}` |
+| App icon (macOS) | Same plate on Apple's 824/1024 grid | `flutter/macos/Runner/AppIcon.icns`, `res/mac-icon.png` |
+| Tray (Windows/Linux) | Same plate | `res/tray-icon.ico`, `flutter/assets/icon.png` |
+| Menu bar (macOS) | Template silhouette | `res/mac-tray-{dark,light}-x2.png` |
+| In-app logo | Mark + "ZD Desk" wordmark | `flutter/assets/logo{,_light,_dark}.png` |
+
+The white plate keeps the navy part of the mark visible on dark taskbars and docks.
 
 The original colors are `#5E82FF` and `#000D75`. The dark-theme logo replaces
 the navy part with white. Theme colors live in `MyTheme` in
 `flutter/lib/common.dart`; changing the artwork does not update those constants.
-The shared Flutter theme and assets also affect mobile/web builds using them.
 
-The current logo loader already selects `logo_light.png` or `logo_dark.png`
-according to the active theme, falling back to `logo.png`. The tray loader
-already uses `flutter/assets/icon.png` when it is packaged; macOS treats its
-alpha silhouette as a template. Embedded tray resources cover the fallback.
+Android launcher icons (`flutter/android/.../mipmap-*`) and the README images
+(`res/logo.svg`, `res/logo-header.svg`, `res/design.svg`) are not generated:
+Android is not a release target and the README images are not shipped.
 
 ## Preview and verification
 
