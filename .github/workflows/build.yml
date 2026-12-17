@@ -49,6 +49,11 @@ jobs:
           open(p, "w").write(s)
           PY
 
+      # Nombre interno ZDDesk (rutas, binarios, servicios), "ZD Desk" donde solo se muestra
+      - name: Rename app
+        shell: bash
+        run: python3 prepare_app_name.py
+
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.rust }}
@@ -113,7 +118,7 @@ jobs:
       - name: macOS ad-hoc re-sign
         if: runner.os == 'macOS'
         run: |
-          APP=flutter/build/macos/Build/Products/Release/RustDesk.app
+          APP=flutter/build/macos/Build/Products/Release/ZDDesk.app
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
 
@@ -121,10 +126,10 @@ jobs:
       - name: AppImage
         if: runner.os == 'Linux'
         run: |
-          dpkg-deb -x rustdesk-*.deb AppDir
-          cp AppDir/usr/share/icons/hicolor/256x256/apps/rustdesk.png AppDir/zd-desk.png
-          printf '[Desktop Entry]\nName=ZD Desk\nExec=rustdesk\nIcon=zd-desk\nType=Application\nCategories=Network;RemoteAccess;\n' > AppDir/zd-desk.desktop
-          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/share/rustdesk/rustdesk" "$@"\n' > AppDir/AppRun
+          dpkg-deb -x zddesk-*.deb AppDir
+          cp AppDir/usr/share/icons/hicolor/256x256/apps/zddesk.png AppDir/zd-desk.png
+          printf '[Desktop Entry]\nName=ZD Desk\nExec=zddesk\nIcon=zd-desk\nType=Application\nCategories=Network;RemoteAccess;\n' > AppDir/zd-desk.desktop
+          printf '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/share/zddesk/zddesk" "$@"\n' > AppDir/AppRun
           chmod +x AppDir/AppRun
           wget -q https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage
           chmod +x appimagetool-x86_64.AppImage
@@ -136,9 +141,9 @@ jobs:
         run: |
           mkdir -p out
           case "$RUNNER_OS" in
-            Linux)   cp rustdesk-*.deb out/ ;;
+            Linux)   cp zddesk-*.deb out/zd-desk-linux-x64.deb ;;
             macOS)
-              mkdir dmg && cp -R flutter/build/macos/Build/Products/Release/RustDesk.app dmg/ && ln -s /Applications dmg/Applications
+              mkdir dmg && cp -R flutter/build/macos/Build/Products/Release/ZDDesk.app dmg/ && ln -s /Applications dmg/Applications
               hdiutil create -volname "ZD Desk" -srcfolder dmg -ov -format UDZO out/zd-desk-macos-arm64.dmg ;;
             Windows) cp rustdesk-*-install.exe out/zd-desk-windows-x64-install.exe ;;
           esac

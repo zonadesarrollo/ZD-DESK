@@ -43,3 +43,19 @@ Flutter analysis, tests and native package builds still need to run in an
 environment with the Flutter SDK and the platform build dependencies installed.
 The package names, identifiers, upstream text, server settings and CI workflows
 are outside this asset/color change.
+
+## App name
+
+`prepare_app_name.py` renames the build in CI, right after `hbb_common` is fetched.
+The internal name is `ZDDesk` (no space: the runtime builds launchd/systemd shell
+commands, paths and binary names from it); only displayed names use `ZD Desk`.
+
+| Platform | Installed as | Shown as |
+|---|---|---|
+| Windows | `ZDDesk.exe`, installed under the `ZDDesk` name | `ZD Desk` in the file properties |
+| macOS | `/Applications/ZDDesk.app`, bundle id `com.zonadesarrollo.zddesk` | `ZD Desk` in Finder, Dock and menu bar |
+| Linux | `/usr/bin/zddesk`, `zddesk.service`, package `zddesk` | `ZD Desk` in the app menu and window title |
+
+UI texts replace "RustDesk" with the app name at runtime, so they read `ZDDesk`.
+A name other than "RustDesk" also turns off the stock RustDesk update check.
+The script edits tracked files, so run it only in CI (locally, discard its edits with git afterwards).
