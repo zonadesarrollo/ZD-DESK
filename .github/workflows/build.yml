@@ -8,11 +8,10 @@ on:
 env:
   FLUTTER_VERSION: "3.24.5"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
-  # Leídos en compilación por hbb_common (option_env!)
-  RENDEZVOUS_SERVER: ${{ secrets.ID_SERVER }}
-  RELAY_SERVER: ${{ secrets.RELAY_SERVER }}
-  RS_PUB_KEY: ${{ secrets.SERVER_PUBLIC_KEY }}
-  API_SERVER: ${{ secrets.API_SERVER }}
+  # Se escriben en libs/hbb_common/src/config.rs en el paso "Patch server, relay and key"
+  RENDEZVOUS_SERVER: "rustdesk.zonadesarrollo.com"
+  RELAY_SERVER: "rustdesk.zonadesarrollo.com"
+  RS_PUB_KEY: "VIKaRFQQuFMDRzDm4SN10s3IO1sMxFFE6sI67IA2+qw="
 
 jobs:
   build:
@@ -30,19 +29,22 @@ jobs:
         with:
           submodules: true
 
-      - name: Patch server and key into hbb_common
+      - name: Patch server, relay and key into hbb_common
         shell: bash
         run: |
           python3 - <<'PY'
           import os, re
-          host, key = os.environ["RENDEZVOUS_SERVER"], os.environ["RS_PUB_KEY"]
-          assert host and key, "ID_SERVER / SERVER_PUBLIC_KEY secrets missing"
+          host, relay, key = (os.environ[k] for k in ("RENDEZVOUS_SERVER", "RELAY_SERVER", "RS_PUB_KEY"))
+          assert host and relay and key, "server, relay or key missing"
           p = "libs/hbb_common/src/config.rs"
-          s = open(p).read()
+          s = open(p, encoding="utf-8").read()
           s, n1 = re.subn(r'(pub const RENDEZVOUS_SERVERS: &\[&str\] = )&\[[^\]]*\];', lambda m: m.group(1) + '&["' + host + '"];', s)
           s, n2 = re.subn(r'(pub const RS_PUB_KEY: &str = )"[^"]*";', lambda m: m.group(1) + '"' + key + '";', s)
-          assert n1 == 1 and n2 == 1, (n1, n2)
-          open(p, "w").write(s)
+          # relay-server tiene prioridad sobre el relay que anuncie hbbs
+          s, n3 = re.subn(r'(pub static ref DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = )Default::default\(\);',
+                          lambda m: m.group(1) + 'RwLock::new(HashMap::from([("relay-server".to_owned(), "' + relay + '".to_owned())]));', s)
+          assert n1 == 1 and n2 == 1 and n3 == 1, (n1, n2, n3)
+          open(p, "w", encoding="utf-8").write(s)
           PY
 
       # Nombre interno ZDDesk (rutas, binarios, servicios), "ZD Desk" donde solo se muestra
