@@ -25,7 +25,7 @@ clic derecho → Abrir, o desde Ajustes → Privacidad y seguridad → Abrir igu
 
 El workflow compila las tres plataformas y aplica en tiempo de build:
 
-- el servidor de ID y relay (`rustdesk.zonadesarrollo.com`) y su clave pública,
+- el servidor de ID y relay (`soporte.zonadesarrollo.com`) y su clave pública,
   definidos en el bloque `env` del workflow;
 - el nombre de la app, con [`prepare_app_name.py`](prepare_app_name.py).
 

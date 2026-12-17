@@ -9,8 +9,8 @@ env:
   FLUTTER_VERSION: "3.24.5"
   VCPKG_COMMIT_ID: "9e593bb18ea69cc5095e012465dcd675a822ed0d"
   # Se escriben en libs/hbb_common/src/config.rs en el paso "Patch server, relay and key"
-  RENDEZVOUS_SERVER: "rustdesk.zonadesarrollo.com"
-  RELAY_SERVER: "rustdesk.zonadesarrollo.com"
+  RENDEZVOUS_SERVER: "soporte.zonadesarrollo.com"
+  RELAY_SERVER: "soporte.zonadesarrollo.com"
   RS_PUB_KEY: "VIKaRFQQuFMDRzDm4SN10s3IO1sMxFFE6sI67IA2+qw="
 
 jobs:
