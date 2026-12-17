@@ -17,6 +17,9 @@ NAME = "ZDDesk"            # APP_NAME: paths, services, bundle, Windows exe
 LOWER = NAME.lower()       # Linux binary, systemd unit, .desktop, URI scheme
 DISPLAY = "ZD Desk"
 BUNDLE_ID = "com.zonadesarrollo.zddesk"
+COMPANY = "Zona Desarrollo"
+COPYRIGHT = ("Copyright \u00a9 2026 Zona Desarrollo. Based on RustDesk, "
+             "Copyright \u00a9 Purslane Tech Pte. Ltd. AGPL-3.0.")
 
 root = Path(__file__).resolve().parent
 
@@ -52,7 +55,9 @@ patch("libs/hbb_common/src/config.rs",
 # macOS: /Applications/ZDDesk.app/Contents/MacOS/ZDDesk, shown as "ZD Desk"
 patch("flutter/macos/Runner/Configs/AppInfo.xcconfig",
       ("PRODUCT_NAME = RustDesk", f"PRODUCT_NAME = {NAME}"),
-      ("PRODUCT_BUNDLE_IDENTIFIER = com.carriez.flutterHbb", f"PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID}"))
+      ("PRODUCT_BUNDLE_IDENTIFIER = com.carriez.flutterHbb", f"PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID}"),
+      (r"PRODUCT_COPYRIGHT = .*", f"PRODUCT_COPYRIGHT = {COPYRIGHT}"),
+      regex=True)
 patch("flutter/macos/Runner.xcodeproj/project.pbxproj",
       ("RustDesk.app", f"{NAME}.app"),
       ("PRODUCT_BUNDLE_IDENTIFIER = com.carriez.rustdesk;", f"PRODUCT_BUNDLE_IDENTIFIER = {BUNDLE_ID};"))
@@ -69,7 +74,10 @@ patch("flutter/windows/runner/Runner.rc",
       ('"FileDescription", "RustDesk Remote Desktop"', f'"FileDescription", "{DISPLAY}"'),
       ('"InternalName", "rustdesk"', f'"InternalName", "{NAME}"'),
       ('"OriginalFilename", "rustdesk.exe"', f'"OriginalFilename", "{NAME}.exe"'),
-      ('"ProductName", "RustDesk"', f'"ProductName", "{DISPLAY}"'))
+      ('"ProductName", "RustDesk"', f'"ProductName", "{DISPLAY}"'),
+      ('"CompanyName", "Purslane Tech Pte. Ltd."', f'"CompanyName", "{COMPANY}"'),
+      ('"LegalCopyright", "Copyright \u00a9 2026 Purslane Tech Pte. Ltd. All rights reserved."',
+       f'"LegalCopyright", "{COPYRIGHT}"'))
 patch("build.py", ("{flutter_build_dir_2}/rustdesk.exe", f"{{flutter_build_dir_2}}/{NAME}.exe"))
 
 # Linux: /usr/bin/zddesk, zddesk.service, zddesk.desktop, package zddesk

@@ -27,12 +27,8 @@ jobs:
           - { name: macos-arm64, os: macos-15, triplet: arm64-osx, rust: "1.81" }
     steps:
       - uses: actions/checkout@v4
-
-      # ponytail: sin .gitmodules; clona upstream si falta. Fijar a un commit cuando se decida la fuente.
-      - name: Fetch hbb_common
-        shell: bash
-        run: |
-          [ -f libs/hbb_common/Cargo.toml ] || git clone --depth 1 https://github.com/rustdesk/hbb_common libs/hbb_common
+        with:
+          submodules: true
 
       - name: Patch server and key into hbb_common
         shell: bash

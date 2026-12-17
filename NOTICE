@@ -1,0 +1,21 @@
+ZD Desk
+Copyright (C) 2026 Zona Desarrollo
+
+ZD Desk is a modified version of RustDesk (https://github.com/rustdesk/rustdesk),
+Copyright (C) Purslane Tech Pte. Ltd. and the RustDesk contributors.
+
+Both are licensed under the GNU Affero General Public License v3.0; see LICENCE.
+The complete source code of ZD Desk is available at
+https://github.com/zonadesarrollo/ZD-DESK
+
+Modifications by Zona Desarrollo, 2026:
+- Branding: application name, icons and logos (docs/branding.md).
+- Build: the app name, server address and server public key are set at build
+  time by .github/workflows/build.yml (prepare_app_name.py and an inline patch
+  of libs/hbb_common/src/config.rs).
+- UI: theme colors, "About" section notice and source code link.
+
+The git history of this repository records every change and its date.
+
+"RustDesk" is a name of its respective owner. ZD Desk is not affiliated with or
+endorsed by the RustDesk project.
