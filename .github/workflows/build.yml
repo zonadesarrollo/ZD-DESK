@@ -40,9 +40,9 @@ jobs:
           s = open(p, encoding="utf-8").read()
           s, n1 = re.subn(r'(pub const RENDEZVOUS_SERVERS: &\[&str\] = )&\[[^\]]*\];', lambda m: m.group(1) + '&["' + host + '"];', s)
           s, n2 = re.subn(r'(pub const RS_PUB_KEY: &str = )"[^"]*";', lambda m: m.group(1) + '"' + key + '";', s)
-          # relay-server tiene prioridad sobre el relay que anuncie hbbs
+          # La ventana de servidor lee estas opciones; las constantes solas no salen en la GUI
           s, n3 = re.subn(r'(pub static ref DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = )Default::default\(\);',
-                          lambda m: m.group(1) + 'RwLock::new(HashMap::from([("relay-server".to_owned(), "' + relay + '".to_owned())]));', s)
+                          lambda m: m.group(1) + 'RwLock::new(HashMap::from([("custom-rendezvous-server".to_owned(), "' + host + '".to_owned()), ("relay-server".to_owned(), "' + relay + '".to_owned()), ("key".to_owned(), "' + key + '".to_owned())]));', s)
           assert n1 == 1 and n2 == 1 and n3 == 1, (n1, n2, n3)
           open(p, "w", encoding="utf-8").write(s)
           PY
